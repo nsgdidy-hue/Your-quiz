@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10172a">
 <title>Your Quiz — Learn • Play • Win</title>
+
+<!-- Adcash Library: include once, near the top of the head -->
+<script id="aclib" type="text/javascript" src="https://acscdn.com/script/aclib.js"></script>
+<!-- Adcash Autotag Zone -->
+<script type="text/javascript">
+  aclib.runAutoTag({
+    zoneId: 'bstcplbinw',
+  });
+</script>
+
 <style>
 :root{--bg:#0b1020;--panel:#131c32;--panel2:#1a2742;--text:#f4f7ff;--muted:#a9b5ce;--accent:#8b7cff;--accent2:#35d6b0;--danger:#ff6b83;--line:#293754;--shadow:0 18px 50px #0005}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#27345b 0,transparent 34%),var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
@@ -27,7 +37,7 @@ footer{text-align:center;color:var(--muted);padding:24px;border-top:1px solid va
 @media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(3,1fr)}.hero{padding:25px}.nav{padding:11px 14px}.brand small{display:none}.navright .label{display:none}}
 @media(max-width:480px){main{padding:0 13px 40px;margin-top:18px}.grid{grid-template-columns:1fr 1fr;gap:9px}.category{padding:13px;min-height:105px}.stats{gap:7px}.stat{padding:12px}.stat strong{font-size:20px}.navright{gap:5px}.nav select{max-width:118px}.quizbox{padding:16px}.formgrid{grid-template-columns:1fr}}
 </style>
-  <meta name="monetag" content="9521ce2394fc1872c2e5ebd86487a221">
+<meta name="monetag" content="9521ce2394fc1872c2e5ebd86487a221">
 </head>
 <body>
 <header><div class="nav">
@@ -140,54 +150,54 @@ const mlQ={
 'What is the square root of 169?':'169-ന്റെ വർഗമൂലം എത്ര?',
 'In which year did India become independent?':'ഇന്ത്യയ്ക്ക് സ്വാതന്ത്ര്യം ലഭിച്ച വർഷം ഏത്?',
 'Which is the largest ocean on Earth?':'ഭൂമിയിലെ ഏറ്റവും വലിയ സമുദ്രം ഏത്?',
-'What does CPU stand for?':'CPU എന്നതിന്റെ പൂർണ്ണരൂപം എന്ത്?',
+'What does CPU stand for?':'CPU എന്നതിന്റെ പൂർണ്ണരൂപം എന്താണ്?',
 'How many players from one team are on the field in football (soccer)?':'ഫുട്ബോളിൽ ഒരു ടീമിൽ നിന്ന് എത്ര കളിക്കാർ മൈതാനത്തുണ്ടാകും?'
 };
 let questions=JSON.parse(localStorage.getItem('yq_questions')||'null')||seed;
 let history=JSON.parse(localStorage.getItem('yq_history')||'[]');
-let lang=localStorage.getItem('yq_lang')||'en', current=[],idx=0,chosen=null,score=0,seconds=15,tick=null,lastConfig={category:'all',count:10,difficulty:'all',mode:'practice'};
+let lang=localStorage.getItem('yq_lang')||'en',current=[],idx=0,chosen=null,score=0,seconds=15,tick=null,lastConfig={category:'all',count:10,difficulty:'all',mode:'practice'};
 const $=id=>document.getElementById(id);
 function save(){localStorage.setItem('yq_questions',JSON.stringify(questions));localStorage.setItem('yq_history',JSON.stringify(history))}
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function show(id){['home','quiz','results','admin'].forEach(x=>$(x).classList.toggle('hidden',x!==id));window.scrollTo({top:0,behavior:'smooth'})}
 function renderHome(){
- $('statQuestions').textContent=questions.length;$('statPlayed').textContent=history.length;
- $('statBest').textContent=(history.length?Math.max(...history.map(x=>x.pct)):0)+'%';
- $('categories').innerHTML=categories.map(([em,c])=>`<button class="category" data-cat="${c}"><span class="emoji">${em}</span><b>${c}</b><small>${questions.filter(q=>q.c===c).length} questions</small></button>`).join('');
- document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>start({category:b.dataset.cat}));
- $('leaderboard').innerHTML=history.length?history.slice().sort((a,b)=>b.pct-a.pct).slice(0,5).map((x,i)=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)"><span>${['🥇','🥈','🥉','4.','5.'][i]} ${escapeHtml(x.date)}</span><b>${x.score}/${x.total} · ${x.pct}%</b></div>`).join(''):'<span class="muted">No attempts yet. Play a quiz to see your results here.</span>';
+$('statQuestions').textContent=questions.length;$('statPlayed').textContent=history.length;
+$('statBest').textContent=(history.length?Math.max(...history.map(x=>x.pct)):0)+'%';
+$('categories').innerHTML=categories.map(([em,c])=>`<button class="category" data-cat="${c}"><span class="emoji">${em}</span><b>${c}</b><small>${questions.filter(q=>q.c===c).length} questions</small></button>`).join('');
+document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>start({category:b.dataset.cat}));
+$('leaderboard').innerHTML=history.length?history.slice().sort((a,b)=>b.pct-a.pct).slice(0,5).map((x,i)=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)"><span>${['🥇','🥈','🥉','4.','5.'][i]} ${escapeHtml(x.date)}</span><b>${x.score}/${x.total} · ${x.pct}%</b></div>`).join(''):'<span class="muted">No attempts yet. Play a quiz to see your results here.</span>';
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function start(cfg={}){
- lastConfig={category:cfg.category||'all',count:cfg.count||$('count').value,difficulty:cfg.difficulty||$('difficulty').value,mode:cfg.mode||$('mode').value};
- let pool=questions.filter(q=>(lastConfig.category==='all'||q.c===lastConfig.category)&&(lastConfig.difficulty==='all'||q.d===lastConfig.difficulty));
- current=shuffle(pool).slice(0,lastConfig.count==='all'?pool.length:Number(lastConfig.count));
- if(!current.length){alert('No questions available for this selection yet. Try another category or difficulty.');return}
- idx=0;score=0;show('quiz');renderQuestion();
+lastConfig={category:cfg.category||'all',count:cfg.count||$('count').value,difficulty:cfg.difficulty||$('difficulty').value,mode:cfg.mode||$('mode').value};
+let pool=questions.filter(q=>(lastConfig.category==='all'||q.c===lastConfig.category)&&(lastConfig.difficulty==='all'||q.d===lastConfig.difficulty));
+current=shuffle(pool).slice(0,lastConfig.count==='all'?pool.length:Number(lastConfig.count));
+if(!current.length){alert('No questions available for this selection yet. Try another category or difficulty.');return}
+idx=0;score=0;show('quiz');renderQuestion();
 }
 function renderQuestion(){
- chosen=null;let q=current[idx];$('qCounter').textContent=`Question ${idx+1} of ${current.length}`;$('qCategory').textContent=q.c+' · '+q.d;
- $('qText').textContent=(lang==='ml'&&mlQ[q.q])?mlQ[q.q]:q.q;
- $('progress').style.width=((idx)/current.length*100)+'%';$('feedback').textContent='';$('nextBtn').disabled=true;$('nextBtn').textContent=idx===current.length-1?'See results':'Next question →';
- $('answers').innerHTML=q.o.map((o,i)=>`<button class="answer" data-answer="${i}">${String.fromCharCode(65+i)}. ${escapeHtml(o)}</button>`).join('');
- document.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>selectAnswer(Number(b.dataset.answer)));
- clearInterval(tick);
- if(lastConfig.mode==='timed'){seconds=15;$('timer').textContent='⏱ '+seconds+'s';tick=setInterval(()=>{seconds--;$('timer').textContent='⏱ '+seconds+'s';if(seconds<=0){clearInterval(tick);if(chosen===null)selectAnswer(-1)}},1000)}else $('timer').textContent='Practice mode';
+chosen=null;let q=current[idx];$('qCounter').textContent=`Question ${idx+1} of ${current.length}`;$('qCategory').textContent=q.c+' · '+q.d;
+$('qText').textContent=(lang==='ml'&&mlQ[q.q])?mlQ[q.q]:q.q;
+$('progress').style.width=((idx)/current.length*100)+'%';$('feedback').textContent='';$('nextBtn').disabled=true;$('nextBtn').textContent=idx===current.length-1?'See results':'Next question →';
+$('answers').innerHTML=q.o.map((o,i)=>`<button class="answer" data-answer="${i}">${String.fromCharCode(65+i)}. ${escapeHtml(o)}</button>`).join('');
+document.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>selectAnswer(Number(b.dataset.answer)));
+clearInterval(tick);
+if(lastConfig.mode==='timed'){seconds=15;$('timer').textContent='⏱ '+seconds+'s';tick=setInterval(()=>{seconds--;$('timer').textContent='⏱ '+seconds+'s';if(seconds<=0){clearInterval(tick);if(chosen===null)selectAnswer(-1)}},1000)}else $('timer').textContent='Practice mode';
 }
 function selectAnswer(n){
- if(chosen!==null)return;chosen=n;clearInterval(tick);let q=current[idx];let buttons=[...document.querySelectorAll('[data-answer]')];
- buttons.forEach((b,i)=>{b.disabled=true;if(i===q.a)b.classList.add('correct');else if(i===n)b.classList.add('wrong')});
- if(n===q.a)score++;
- $('feedback').textContent=(n===q.a?'✓ Correct. ':'✕ Not quite. ')+(q.e||'Correct answer: '+q.o[q.a]);
- $('nextBtn').disabled=false;
+if(chosen!==null)return;chosen=n;clearInterval(tick);let q=current[idx];let buttons=[...document.querySelectorAll('[data-answer]')];
+buttons.forEach((b,i)=>{b.disabled=true;if(i===q.a)b.classList.add('correct');else if(i===n)b.classList.add('wrong')});
+if(n===q.a)score++;
+$('feedback').textContent=(n===q.a?'✓ Correct. ':'✕ Not quite. ')+(q.e||'Correct answer: '+q.o[q.a]);
+$('nextBtn').disabled=false;
 }
 function finish(){
- clearInterval(tick);let pct=Math.round(score/current.length*100),date=new Date().toLocaleString();
- history.push({score,total:current.length,pct,date});save();$('resultScore').textContent=score+'/'+current.length;
- $('resultTitle').textContent=pct>=80?'Excellent work!':pct>=50?'Good effort!':'Keep practising!';
- $('resultDetail').textContent=`Accuracy: ${pct}% · ${score} correct out of ${current.length}.`;
- $('review').innerHTML=current.map((q,i)=>`<div style="padding:12px 0;border-bottom:1px solid var(--line)"><b>${i+1}. ${escapeHtml(q.q)}</b><div class="muted">Correct answer: ${escapeHtml(q.o[q.a])}</div></div>`).join('');
- show('results');renderHome();
+clearInterval(tick);let pct=Math.round(score/current.length*100),date=new Date().toLocaleString();
+history.push({score,total:current.length,pct,date});save();$('resultScore').textContent=score+'/'+current.length;
+$('resultTitle').textContent=pct>=80?'Excellent work!':pct>=50?'Good effort!':'Keep practising!';
+$('resultDetail').textContent=`Accuracy: ${pct}% · ${score} correct out of ${current.length}.`;
+$('review').innerHTML=current.map((q,i)=>`<div style="padding:12px 0;border-bottom:1px solid var(--line)"><b>${i+1}. ${escapeHtml(q.q)}</b><div class="muted">Correct answer: ${escapeHtml(q.o[q.a])}</div></div>`).join('');
+show('results');renderHome();
 }
 $('nextBtn').onclick=()=>{if(chosen===null)return;if(idx<current.length-1){idx++;renderQuestion()}else finish()};
 $('quitBtn').onclick=()=>{if(confirm('Exit this quiz? Your current attempt will not be saved.')){clearInterval(tick);show('home')}};
@@ -197,11 +207,10 @@ $('retryBtn').onclick=()=>start(lastConfig);$('homeBtn').onclick=()=>show('home'
 $('shareBtn').onclick=async()=>{let t=`I scored ${score}/${current.length} on Your Quiz!`;try{if(navigator.share)await navigator.share({title:'Your Quiz result',text:t});else{await navigator.clipboard.writeText(t);alert('Result copied!')}}catch(e){}};
 $('showAdminBtn').onclick=()=>show('admin');$('closeAdmin').onclick=()=>show('home');
 $('saveQuestion').onclick=()=>{
- let c=$('newCategory').value.trim(),q=$('newQuestion').value.trim(),opts=[$('newAnswer').value.trim(),$('opt2').value.trim(),$('opt3').value.trim(),$('opt4').value.trim()];
- if(!c||!q||opts.some(x=>!x)){ $('adminMsg').textContent='Please fill in category, question and all four options.';return}
- let a=opts.shift();questions.push({c,d:$('newDifficulty').value,q,o:[a,...opts],a:0,e:$('newExplanation').value.trim()});
- // Keep the correct answer at index 0 in storage; it will be randomized visually by shuffling answer objects in a future version.
- save();$('adminMsg').textContent='Question saved on this device. Note: correct answer is stored as the first option.';['newCategory','newQuestion','newAnswer','opt2','opt3','opt4','newExplanation'].forEach(id=>$(id).value='');renderHome();
+let c=$('newCategory').value.trim(),q=$('newQuestion').value.trim(),opts=[$('newAnswer').value.trim(),$('opt2').value.trim(),$('opt3').value.trim(),$('opt4').value.trim()];
+if(!c||!q||opts.some(x=>!x)){$('adminMsg').textContent='Please fill in category, question and all four options.';return}
+let a=opts.shift();questions.push({c,d:$('newDifficulty').value,q,o:[a,...opts],a:0,e:$('newExplanation').value.trim()});
+save();$('adminMsg').textContent='Question saved on this device. Correct answer is stored as the first option.';['newCategory','newQuestion','newAnswer','opt2','opt3','opt4','newExplanation'].forEach(id=>$(id).value='');renderHome();
 };
 $('exportBtn').onclick=()=>download('your-quiz-questions.json',JSON.stringify(questions,null,2));
 $('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let data=JSON.parse(await f.text());if(!Array.isArray(data))throw Error();questions=questions.concat(data);save();renderHome();$('adminMsg').textContent=`Imported ${data.length} questions.`}catch(err){$('adminMsg').textContent='Invalid JSON file.'}};
